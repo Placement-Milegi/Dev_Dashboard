@@ -1,4 +1,4 @@
-﻿/**
+/**
  * VOYX Sales Intelligence Dashboard - Dataset & Public Postman API
  * Author: Sarthak Gaur (GLA University | GitHub: Placement-Milegi)
  * Public Postman ID: 3829104-voyx-sales-v1
@@ -6,8 +6,10 @@
 
 const POSTMAN_CONFIG = {
   collectionId: "3829104-voyx-sales-v1",
-  mockServerUrl: "https://0284e318-6395-460d-a342-9907f7da9a3c.mock.pstmn.io",
-  status: "Active (Public)"
+  mockServerUrl: "http://127.0.0.1:8000/api/analytics/sales-by-date?date=2026-05-25",
+  apiBaseUrl: "http://127.0.0.1:8000",
+  activeDate: "2026-05-25",
+  status: "Active (REST API Live)"
 };
 
 // Creator / Admin Profile
@@ -21,8 +23,9 @@ const ADMIN_PROFILE = {
   avatarUrl: "assets/avatar.jpg"
 };
 
-// Core KPI Summaries (Supports INR and USD)
+// Core KPI Summaries for Date 2026-05-25 (Supports INR and USD)
 const SALES_METRICS = {
+  activeDate: "2026-05-25",
   today: {
     orders: 44,
     revenueINR: 41910,
@@ -185,36 +188,36 @@ const WALLET_SUMMARY = {
   ]
 };
 
-// Postman Public API Endpoints
+// Live REST API Endpoints (FastAPI + SQLite Backend)
 const PUBLIC_API_ENDPOINTS = [
   {
     method: "GET",
-    endpoint: "/api/v1/sales/kpis",
-    description: "Returns Today's performance, MTD revenue, and previous month telemetry",
-    sampleResponse: { status: "success", data: SALES_METRICS }
+    endpoint: "/api/analytics/sales-by-date?date=2026-05-25",
+    description: "Returns performance telemetry, revenue, and rep rankings for date 2026-05-25",
+    sampleResponse: { status: "success", selected_date: "2026-05-25", data: SALES_METRICS }
   },
   {
     method: "GET",
-    endpoint: "/api/v1/sales/leaderboard",
-    description: "Returns sales representative rankings, daily/MTD orders, ARPU, and target progress",
-    sampleResponse: { status: "success", count: SALES_REPS_DATA.length, data: SALES_REPS_DATA }
-  },
-  {
-    method: "GET",
-    endpoint: "/api/v1/sales/destinations",
-    description: "Returns top regional market destinations and order volume distribution",
+    endpoint: "/api/destinations?active_only=1",
+    description: "Returns active travel destinations and regional flag configurations",
     sampleResponse: { status: "success", count: TOP_DESTINATIONS.length, data: TOP_DESTINATIONS }
   },
   {
     method: "GET",
-    endpoint: "/api/v1/wallet/summary",
-    description: "Returns financial settlement balances and commission payout ledgers",
-    sampleResponse: { status: "success", data: WALLET_SUMMARY }
+    endpoint: "/api/products?simMode=2&validity=7",
+    description: "Returns 7-Day eSIM products with coverage mapping and prices",
+    sampleResponse: { status: "success", filter: "simMode=2&validity=7" }
   },
   {
     method: "GET",
-    endpoint: "/api/v1/admin/profile",
-    description: "Returns dashboard system admin identity (Sarthak Gaur | GLA University)",
-    sampleResponse: { status: "success", data: ADMIN_PROFILE }
+    endpoint: "/api/orders?limit=10",
+    description: "Returns customer orders joined with user profiles and data plans",
+    sampleResponse: { status: "success", count: 10 }
+  },
+  {
+    method: "GET",
+    endpoint: "/api/analytics/summary?date=2026-05-25",
+    description: "Returns executive KPI summary for date 2026-05-25",
+    sampleResponse: { status: "success", selected_date: "2026-05-25", data: SALES_METRICS }
   }
 ];

@@ -1,17 +1,42 @@
-﻿/**
+/**
  * VOYX Sales Intelligence Dashboard - Vanilla JS Controller
  * Author: Sarthak Gaur (GLA University | GitHub: Placement-Milegi)
  */
 
 let currentCurrency = "INR"; // "INR" or "USD"
 let activeTab = "dashboard";
+const ACTIVE_DATE = "2026-05-25";
 
 document.addEventListener("DOMContentLoaded", () => {
   renderKPIs();
   renderLeaderboard(SALES_REPS_DATA);
   renderDestinations(TOP_DESTINATIONS);
   setupListeners();
+  fetchLiveData();
 });
+
+async function fetchLiveData() {
+  try {
+    const res = await fetch(`http://127.0.0.1:8000/api/analytics/sales-by-date?date=${ACTIVE_DATE}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.kpis) {
+        SALES_METRICS.today.orders = data.kpis.today_orders;
+        SALES_METRICS.today.revenueINR = data.kpis.today_revenue_inr;
+        SALES_METRICS.today.revenueUSD = data.kpis.today_revenue_usd;
+        SALES_METRICS.mayMTD.orders = data.kpis.may_mtd_orders;
+        SALES_METRICS.mayMTD.revenueINR = data.kpis.may_mtd_revenue_inr;
+        SALES_METRICS.mayMTD.revenueUSD = data.kpis.may_mtd_revenue_usd;
+        renderKPIs();
+      }
+      if (data && data.sales_representatives) {
+        renderLeaderboard(data.sales_representatives);
+      }
+    }
+  } catch (err) {
+    console.log("Local API server offline, using static dataset fallback for 2026-05-25.");
+  }
+}
 
 /**
  * 1. Format Currency Values
