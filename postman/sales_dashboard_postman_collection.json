@@ -1,0 +1,98 @@
+﻿{
+  "info": {
+    "_postman_id": "3829104-voyx-sales-v1",
+    "name": "VOYX — Sales Intelligence API",
+    "description": "Official Public Postman Collection for VOYX Sales Intelligence Dashboard by Sarthak Gaur (GLA University | GitHub: Placement-Milegi). Endpoints provide real-time sales telemetry, daily sales representative leaderboard, destination analytics, and settlement ledgers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "postmanMockUrl",
+      "value": "https://0284e318-6395-460d-a342-9907f7da9a3c.mock.pstmn.io",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "PMAK-public-demo-key",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Sales KPIs",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{postmanMockUrl}}/api/v1/sales/kpis",
+          "host": ["{{postmanMockUrl}}"],
+          "path": ["api", "v1", "sales", "kpis"]
+        },
+        "description": "Returns Today's performance (44 Orders, ₹41.91K), May MTD (970 Orders, ₹818.6K), and Previous Month statistics."
+      }
+    },
+    {
+      "name": "2. Get Daily Leaderboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{postmanMockUrl}}/api/v1/sales/leaderboard",
+          "host": ["{{postmanMockUrl}}"],
+          "path": ["api", "v1", "sales", "leaderboard"]
+        },
+        "description": "Returns sales representative rankings, daily/MTD orders, ARPU, and target goal progress."
+      }
+    },
+    {
+      "name": "3. Get Top Destinations",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{postmanMockUrl}}/api/v1/sales/destinations",
+          "host": ["{{postmanMockUrl}}"],
+          "path": ["api", "v1", "sales", "destinations"]
+        },
+        "description": "Returns top global market destinations and distribution shares (Thailand, Vietnam, Japan, etc.)."
+      }
+    },
+    {
+      "name": "4. Get Wallet Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{postmanMockUrl}}/api/v1/wallet/summary",
+          "host": ["{{postmanMockUrl}}"],
+          "path": ["api", "v1", "wallet", "summary"]
+        },
+        "description": "Returns financial balance, available payouts, escrow holds, and settlement ledgers."
+      }
+    },
+    {
+      "name": "5. Get Admin Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{postmanMockUrl}}/api/v1/admin/profile",
+          "host": ["{{postmanMockUrl}}"],
+          "path": ["api", "v1", "admin", "profile"]
+        },
+        "description": "Returns Sarthak Gaur developer info and GLA University academic identity."
+      }
+    }
+  ]
+}

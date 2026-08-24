@@ -1,0 +1,477 @@
+﻿/* ==========================================================================
+   VOYX Sales Intelligence Dashboard - High Contrast Minimal UI
+   Author: Sarthak Gaur (GLA University | GitHub: Placement-Milegi)
+   ========================================================================== */
+
+:root {
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Fira Code', monospace;
+
+  /* Brand Accents */
+  --primary-orange: #f2552c;
+  --primary-orange-hover: #e0441b;
+  --primary-orange-light: #fff0eb;
+  --primary-dark: #111827;
+  --card-dark-bg: #131722;
+  
+  /* Neutral Palette */
+  --bg-page: #f4f5f8;
+  --bg-card: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-light: #eaedf2;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] {
+  --bg-page: #090d16;
+  --bg-card: #131a29;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-light: #1e293b;
+  --card-dark-bg: #0b111e;
+  --primary-orange-light: rgba(242, 85, 44, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* 1. Header Navigation */
+.voyx-navbar {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.75rem 1.5rem;
+}
+
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.brand-v-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #f2552c, #f97316);
+  color: white;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+}
+
+/* Date Selector Pill */
+.date-selector-btn {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Nav Action Pills */
+.nav-tab-btn {
+  border-radius: 10px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  border: none;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.nav-tab-active {
+  background-color: var(--primary-orange);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(242, 85, 44, 0.3);
+}
+
+.nav-tab-inactive {
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.nav-tab-inactive:hover {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+.btn-dark-pill {
+  background-color: var(--primary-dark);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 0.45rem 1rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background-color 0.15s ease;
+}
+
+.btn-dark-pill:hover {
+  background-color: #1f2937;
+  color: #ffffff;
+}
+
+.admin-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary-orange);
+}
+
+/* 2. Top Summary KPI Cards */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Dark Highlight Card (Today Performance) */
+.kpi-box-dark {
+  background-color: var(--card-dark-bg);
+  border-color: #1f293d;
+  color: #ffffff;
+}
+
+.kpi-box-dark .kpi-label {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.kpi-box-dark .kpi-big-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #f2552c;
+  line-height: 1.1;
+  margin: 0.35rem 0;
+}
+
+.kpi-box-dark .kpi-sub-value {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* White Standard Cards */
+.kpi-label-standard {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kpi-big-value-standard {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+  margin: 0.35rem 0;
+}
+
+.kpi-sub-value-standard {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* 3. Main Dashboard Layout Grid */
+.main-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .main-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4. Daily Leaderboard Card */
+.leaderboard-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.leaderboard-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary-orange);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-rep-input {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 0.35rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-main);
+  width: 180px;
+  transition: width 0.2s ease;
+}
+
+.search-rep-input:focus {
+  outline: none;
+  border-color: var(--primary-orange);
+  width: 220px;
+}
+
+/* Leaderboard Table */
+.voyx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.voyx-table th {
+  padding: 0.75rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+}
+
+.voyx-table td {
+  padding: 0.85rem 0.65rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-main);
+}
+
+.rank-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--primary-orange-light);
+  color: var(--primary-orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.rank-badge-gray {
+  background-color: var(--bg-page);
+  color: var(--text-muted);
+}
+
+.rep-name {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.val-orange-bold {
+  color: var(--primary-orange);
+  font-weight: 700;
+}
+
+.val-orange-sub {
+  color: var(--primary-orange);
+  font-size: 0.7rem;
+  display: block;
+}
+
+/* Target Progress Bar */
+.target-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 130px;
+}
+
+.target-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary-orange);
+  min-width: 36px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background-color: var(--border-light);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--primary-orange);
+  border-radius: 999px;
+}
+
+.target-goal {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  min-width: 24px;
+}
+
+/* 5. Top Destinations Dark Panel */
+.destinations-panel {
+  background-color: var(--card-dark-bg);
+  border-radius: 16px;
+  padding: 1.25rem;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid #1e293b;
+}
+
+.destinations-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f2552c;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #1e293b;
+}
+
+.destinations-list {
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.destinations-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.destinations-list::-webkit-scrollbar-thumb {
+  background-color: #334155;
+  border-radius: 4px;
+}
+
+.destination-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+  transition: background-color 0.15s ease;
+  border-radius: 6px;
+}
+
+.destination-item:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.destination-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.destination-count {
+  background-color: #0b0f19;
+  border: 1px solid #1e293b;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  min-width: 36px;
+  text-align: center;
+}
+
+/* 6. Postman Modal & Extras */
+.postman-tag {
+  background: linear-gradient(135deg, #ff6c37, #f2552c);
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+.code-snippet {
+  background-color: #0b0f19;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: #38bdf8;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-x: auto;
+}

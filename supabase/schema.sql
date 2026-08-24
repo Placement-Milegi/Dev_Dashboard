@@ -138,16 +138,41 @@ CREATE TABLE IF NOT EXISTS public.projects (
   updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
-ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+-- Public Read Policies for Sharing / Public REST API & Postman
+CREATE POLICY "Public can view all projects" 
+  ON public.projects FOR SELECT USING (true);
 
-CREATE POLICY "Users can view their own projects" 
-  ON public.projects FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Public can view github stats" 
+  ON public.github_stats FOR SELECT USING (true);
 
-CREATE POLICY "Users can manage their own projects" 
-  ON public.projects FOR ALL USING (auth.uid() = user_id);
+CREATE POLICY "Public can view leetcode stats" 
+  ON public.leetcode_stats FOR SELECT USING (true);
 
 -- -----------------------------------------------------------------------------
--- 6. USER SETTINGS TABLE
+-- 6. CERTIFICATES TABLE
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.certificates (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  issuer TEXT NOT NULL,
+  issue_date TEXT NOT NULL,
+  credential_id TEXT,
+  verification_url TEXT,
+  score TEXT,
+  status TEXT DEFAULT 'Verified',
+  category TEXT DEFAULT 'Cloud',
+  description TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public can view all certificates" 
+  ON public.certificates FOR SELECT USING (true);
+
+-- -----------------------------------------------------------------------------
+-- 7. USER SETTINGS TABLE
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.user_settings (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

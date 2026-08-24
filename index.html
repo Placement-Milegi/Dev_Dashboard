@@ -1,13 +1,348 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>devboard</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOYX — Sales Intelligence & Telemetry Dashboard</title>
+  <meta name="description" content="Commercial sales intelligence dashboard with live leaderboard, revenue tracking, and Public Postman API. Created by Sarthak Gaur (GLA University | @Placement-Milegi).">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  
+  <!-- Bootstrap 5 CSS & FontAwesome 6 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts (Inter & Fira Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="voyx-navbar">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      
+      <!-- Brand & Date Selector -->
+      <div class="d-flex align-items-center gap-3">
+        <a href="#dashboard" class="brand-logo-wrap" onclick="switchTab('dashboard')">
+          <div class="brand-v-icon">V</div>
+          <span>VOYX</span>
+        </a>
+
+        <!-- Date Selector Dropdown -->
+        <div class="d-none d-sm-flex align-items-center">
+          <select id="date-selector" class="date-selector-btn">
+            <option value="31-may-2026" selected>📅 31 May 2026</option>
+            <option value="30-apr-2026">📅 30 Apr 2026</option>
+            <option value="31-mar-2026">📅 31 Mar 2026</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Actions -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <!-- Tab 1: Dashboard -->
+        <button id="tab-dashboard-btn" class="nav-tab-btn nav-tab-active" onclick="switchTab('dashboard')">
+          <i class="fas fa-th-large"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <!-- Tab 2: Wallet Summary -->
+        <button id="tab-wallet-btn" class="nav-tab-btn nav-tab-inactive" onclick="switchTab('wallet')">
+          <i class="fas fa-wallet"></i>
+          <span>Wallet Summary</span>
+        </button>
+
+        <!-- Tab 3: Postman API -->
+        <button id="tab-api-btn" class="nav-tab-btn nav-tab-inactive" onclick="switchTab('api')">
+          <span class="postman-tag">POSTMAN API</span>
+        </button>
+
+        <!-- Action: Download CSV -->
+        <button id="download-csv-btn" class="btn-dark-pill" title="Export Leaderboard Data to CSV">
+          <i class="fas fa-download"></i>
+          <span class="d-none d-md-inline">Download CSV</span>
+        </button>
+
+        <!-- Refresh Action -->
+        <button class="btn btn-sm btn-outline-secondary rounded-3 px-2.5 py-1.5" onclick="renderKPIs(); renderLeaderboard(SALES_REPS_DATA);" title="Refresh Data">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+
+        <div class="vr mx-1 d-none d-md-block"></div>
+
+        <!-- Admin Profile Indicator -->
+        <div class="d-flex align-items-center gap-2 ms-1">
+          <img src="assets/avatar.jpg" alt="Sarthak Gaur" class="admin-avatar" onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=Sarthak'">
+          <div class="d-none d-lg-block text-start" style="line-height: 1.2;">
+            <div class="fw-bold small text-body">Sarthak Gaur</div>
+            <div class="text-danger" style="font-size: 10px; font-weight: 600;">Voyx Admin</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container-fluid px-3 px-md-4 py-3">
+
+    <!-- Top KPI Summary Cards Row (Always Visible) -->
+    <div class="kpi-row">
+      <!-- 1. TODAY PERFORMANCE (Dark Highlight Card) -->
+      <div class="kpi-box kpi-box-dark">
+        <div class="kpi-label">Today Performance</div>
+        <div>
+          <div class="kpi-big-value"><span id="kpi-today-orders">44</span> <span style="font-size: 1.25rem; font-weight: 700; color: #cbd5e1;">Orders</span></div>
+          <div id="kpi-today-rev" class="kpi-sub-value">₹41.91K Revenue</div>
+        </div>
+      </div>
+
+      <!-- 2. MAY MTD -->
+      <div class="kpi-box">
+        <div class="kpi-label-standard">
+          <i class="fas fa-chart-simple text-danger"></i>
+          <span>May MTD</span>
+        </div>
+        <div>
+          <div id="kpi-mtd-orders" class="kpi-big-value-standard">970</div>
+          <div id="kpi-mtd-rev" class="kpi-sub-value-standard">₹818.6K Revenue</div>
+        </div>
+      </div>
+
+      <!-- 3. PREV MONTH (SAME DAY) -->
+      <div class="kpi-box">
+        <div class="kpi-label-standard">
+          <i class="far fa-clock text-danger"></i>
+          <span>Prev Month (Same Day)</span>
+        </div>
+        <div>
+          <div id="kpi-prev-sameday-orders" class="kpi-big-value-standard">673</div>
+          <div id="kpi-prev-sameday-rev" class="kpi-sub-value-standard">₹479.5K Revenue</div>
+        </div>
+      </div>
+
+      <!-- 4. PREV MONTH -->
+      <div class="kpi-box">
+        <div class="kpi-label-standard">
+          <i class="far fa-calendar-alt text-danger"></i>
+          <span>Prev Month</span>
+        </div>
+        <div>
+          <div id="kpi-prev-month-orders" class="kpi-big-value-standard">673</div>
+          <div id="kpi-prev-month-rev" class="kpi-sub-value-standard">₹479.5K Revenue</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: MAIN DASHBOARD SECTION -->
+    <div id="dashboard-section" class="main-dashboard-grid">
+      
+      <!-- Left: DAILY LEADERBOARD TABLE -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          <div class="leaderboard-title">
+            <i class="fas fa-bars-staggered"></i>
+            <span>Daily Leaderboard</span>
+          </div>
+
+          <!-- Search Rep Input -->
+          <input
+            type="text"
+            id="rep-search-input"
+            class="search-rep-input"
+            placeholder="Search rep..."
+          />
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-responsive">
+          <table class="voyx-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;">#</th>
+                <th>SALES_R</th>
+                <th>#DAY</th>
+                <th>#MTD</th>
+                <th>MTD REV</th>
+                <th>ARPU</th>
+                <th>TARGET</th>
+                <th>#PV_MONTH</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: TOP DESTINATIONS DARK PANEL -->
+      <aside class="destinations-panel">
+        <div class="destinations-header">
+          <i class="fas fa-globe"></i>
+          <span>Top Destinations</span>
+        </div>
+
+        <div id="destinations-list-container" class="destinations-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- TAB 2: WALLET SUMMARY SECTION (Initially Hidden) -->
+    <div id="wallet-section" style="display: none;">
+      <div class="leaderboard-card mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h3 class="h6 fw-bold text-body mb-0">Financial Settlement & Commission Ledger</h3>
+            <span class="text-muted small">Real-time payment gateway telemetry</span>
+          </div>
+          <span class="badge bg-success-subtle text-success">Automated Payouts Active</span>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-3 bg-body-tertiary border">
+              <div class="text-muted small">Current Balance</div>
+              <div class="h5 fw-bold text-body mt-1">₹1,452,800</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-3 bg-body-tertiary border">
+              <div class="text-muted small">Available Payout</div>
+              <div class="h5 fw-bold text-success mt-1">₹384,200</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-3 bg-body-tertiary border">
+              <div class="text-muted small">Escrow Hold</div>
+              <div class="h5 fw-bold text-warning mt-1">₹92,500</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-3 bg-body-tertiary border">
+              <div class="text-muted small">Total Commission Paid</div>
+              <div class="h5 fw-bold text-primary mt-1">₹118,650</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="voyx-table">
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Type</th>
+                <th>Beneficiary / Entity</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-transactions-tbody">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: POSTMAN API EXPLORER SECTION (Initially Hidden) -->
+    <div id="api-section" style="display: none;">
+      <div class="leaderboard-card mb-4">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="postman-tag">POSTMAN API</span>
+              <h3 class="h6 fw-bold text-body mb-0">Public Sales REST Endpoints</h3>
+            </div>
+            <p class="text-muted small mb-0">
+              Query VOYX sales intelligence, daily leaderboard, and telemetry via public Postman endpoints.
+            </p>
+          </div>
+
+          <button id="postman-download-btn" class="btn btn-sm btn-danger d-flex align-items-center gap-1.5 shadow-sm">
+            <i class="fas fa-download"></i>
+            <span>Download Postman Collection (.json)</span>
+          </button>
+        </div>
+
+        <div class="alert alert-warning border small d-flex align-items-center justify-content-between py-2 px-3 mb-4">
+          <div>
+            <i class="fas fa-key me-1"></i> Public Postman Collection UID: <strong class="font-monospace">3829104-voyx-sales-v1</strong>
+          </div>
+          <span class="badge bg-success">Public Mock Active</span>
+        </div>
+
+        <div id="api-explorer-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Postman Test Query Modal -->
+  <div class="modal fade" id="postmanTestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-body border shadow-lg">
+        <div class="modal-header border-bottom py-2.5">
+          <div class="d-flex align-items-center gap-2">
+            <span class="postman-tag">POSTMAN</span>
+            <h5 class="modal-title h6 fw-bold mb-0">Public API Response Tester</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-2">
+            <span class="small fw-bold text-muted text-uppercase">cURL Request:</span>
+            <pre id="postman-curl-snippet" class="code-snippet mt-1 mb-0"></pre>
+          </div>
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-bold text-muted text-uppercase">JSON Response:</span>
+              <span class="badge bg-success-subtle text-success">200 OK</span>
+            </div>
+            <pre id="postman-response-json" class="code-snippet" style="max-height: 260px; overflow-y: auto;"></pre>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="downloadPostmanJson()">Download Collection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-3 text-center text-muted small border-top bg-body mt-4">
+    <div class="container-fluid px-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+      <div>
+        <strong>VOYX Sales Intelligence</strong> · Developed by <strong>Sarthak Gaur</strong> (GLA University)
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <a href="https://github.com/Placement-Milegi" target="_blank" class="text-muted text-decoration-none">
+          <i class="fab fa-github me-1"></i>Placement-Milegi
+        </a>
+        <a href="https://www.linkedin.com/in/sarthak-gaur-801834380?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="text-muted text-decoration-none">
+          <i class="fab fa-linkedin me-1"></i>LinkedIn
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Data & Application Logic -->
+  <script src="js/salesData.js"></script>
+  <script src="js/app.js"></script>
+</body>
 </html>
